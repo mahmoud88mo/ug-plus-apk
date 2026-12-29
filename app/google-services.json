@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "473819772242",
+    "project_id": "united-group-954fc",
+    "storage_bucket": "united-group-954fc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:473819772242:android:0a2290a12bc99d44d6b68b",
+        "android_client_info": {
+          "package_name": "com.unitedgroup.plus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCb9Q49LIHhSsIwA3gtRfXHV1H7LfmVQJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
