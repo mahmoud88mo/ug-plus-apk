@@ -15,7 +15,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
-    private static final String APP_URL = "https://web.app";
+private static final String APP_URL = "https://united-group-954fc.web.app";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
