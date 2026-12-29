@@ -1,7 +1,9 @@
 package com.unitedgroup.plus;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -9,10 +11,11 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
-    private static final String APP_URL = "https://united-group-954fc.web.app";
+    private static final String APP_URL = "https://web.app";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -39,6 +42,11 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(webView);
         webView.loadUrl(APP_URL);
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+        }
+        FirebaseMessaging.getInstance().subscribeToTopic("ug_plus_alerts");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
