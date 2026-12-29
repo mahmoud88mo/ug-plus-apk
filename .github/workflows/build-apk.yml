@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix Manifest and MainActivity
+      - name: Prepare Manifest and VIP MainActivity
         run: |
           python3 - <<'PY'
           ns = "http" + "://" + ".".join(["schemas", "android", "com"]) + "/apk/res/android"
@@ -36,11 +36,85 @@ jobs:
           </manifest>
           '''
           open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8").write(manifest.strip() + "\n")
-          p = "app/src/main/java/com/unitedgroup/plus/MainActivity.java"
-          s = open(p, encoding="utf-8").read()
-          import re
-          s = re.sub(r'APP_URL\s*=\s*"[^"]+";', f'APP_URL = "{url}";', s)
-          open(p, "w", encoding="utf-8").write(s)
+
+          java_code = f'''package com.unitedgroup.plus;
+
+          import android.Manifest;
+          import android.annotation.SuppressLint;
+          import android.graphics.Color;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.appcompat.app.AppCompatActivity;
+          import com.google.firebase.messaging.FirebaseMessaging;
+
+          public class MainActivity extends AppCompatActivity {{
+              private WebView webView;
+              private static final String APP_URL = "{url}";
+              private static final String VIP_TOPIC = "ug_plus_alerts";
+
+              public static class VipBridge {{
+                  @JavascriptInterface
+                  public void setVip(boolean active) {{
+                      if (active) {{
+                          FirebaseMessaging.getInstance().subscribeToTopic(VIP_TOPIC);
+                      }} else {{
+                          FirebaseMessaging.getInstance().unsubscribeFromTopic(VIP_TOPIC);
+                      }}
+                  }}
+              }}
+
+              @SuppressLint("SetJavaScriptEnabled")
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {{
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.parseColor("#071f17"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#071f17"));
+
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(Color.parseColor("#071f17"));
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+                  webView.addJavascriptInterface(new VipBridge(), "AndroidBridge");
+                  webView.setWebViewClient(new WebViewClient() {{
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {{
+                          view.loadUrl(request.getUrl().toString());
+                          return true;
+                      }}
+                  }});
+
+                  if (Build.VERSION.SDK_INT >= 33) {{
+                      requestPermissions(new String[]{{Manifest.permission.POST_NOTIFICATIONS}}, 101);
+                  }}
+                  FirebaseMessaging.getInstance().unsubscribeFromTopic(VIP_TOPIC);
+
+                  setContentView(webView);
+                  webView.loadUrl(APP_URL);
+
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
+                      @Override
+                      public void handleOnBackPressed() {{
+                          if (webView.canGoBack()) {{
+                              webView.goBack();
+                          }} else {{
+                              finish();
+                          }}
+                      }}
+                  }});
+              }}
+          }}
+          '''
+          open("app/src/main/java/com/unitedgroup/plus/MainActivity.java", "w", encoding="utf-8").write(java_code.strip() + "\n")
           PY
       - uses: actions/setup-java@v4
         with:
