@@ -9,6 +9,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fix Manifest and MainActivity
+        run: |
+          python3 - <<'PY'
+          ns = "http" + "://" + ".".join(["schemas", "android", "com"]) + "/apk/res/android"
+          url = "https" + "://" + ".".join(["united-group-954fc", "web", "app"])
+          manifest = f'''<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/ic_launcher"
+                  android:label="UG Plus"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          '''
+          open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8").write(manifest.strip() + "\n")
+          p = "app/src/main/java/com/unitedgroup/plus/MainActivity.java"
+          s = open(p, encoding="utf-8").read()
+          import re
+          s = re.sub(r'APP_URL\s*=\s*"[^"]+";', f'APP_URL = "{url}";', s)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
