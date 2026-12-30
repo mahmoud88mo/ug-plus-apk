@@ -13,7 +13,8 @@ jobs:
         run: |
           python3 - <<'PY'
           ns = "http" + "://" + ".".join(["schemas", "android", "com"]) + "/apk/res/android"
-          url = "https" + "://" + ".".join(["united-group-954fc", "web", "app"])
+          host = ".".join(["united-group-954fc", "web", "app"])
+          url = "https" + "://" + host
           manifest = f'''<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="{ns}">
               <uses-permission android:name="android.permission.INTERNET" />
@@ -41,7 +42,9 @@ jobs:
 
           import android.Manifest;
           import android.annotation.SuppressLint;
+          import android.content.Intent;
           import android.graphics.Color;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.webkit.JavascriptInterface;
@@ -55,6 +58,7 @@ jobs:
 
           public class MainActivity extends AppCompatActivity {{
               private WebView webView;
+              private static final String APP_HOST = "{host}";
               private static final String APP_URL = "{url}";
               private static final String VIP_TOPIC = "ug_plus_alerts";
 
@@ -88,7 +92,13 @@ jobs:
                   webView.setWebViewClient(new WebViewClient() {{
                       @Override
                       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {{
-                          view.loadUrl(request.getUrl().toString());
+                          Uri uri = request.getUrl();
+                          if (APP_HOST.equalsIgnoreCase(uri.getHost())) {{
+                              return false;
+                          }}
+                          try {{
+                              startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                          }} catch (Exception ignored) {{}}
                           return true;
                       }}
                   }});
